@@ -1,5 +1,10 @@
 # Credit Risk & Business Analytics
 
+
+## Interactive Dashboard
+
+[Click here to explore the interactive dashboard](https://carolinebispo03.github.io/credit-risk-business-analytics/dashboard.html)
+
 This is an independent portfolio project about customer behavior and credit risk in digital banking.
 
 ## Business problem

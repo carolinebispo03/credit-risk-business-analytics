@@ -1,0 +1,6 @@
+table_name,total
+dim_customers,30000
+fact_monthly_credit,180000
+fact_credit_outcome,30000
+vw_customer_profile,30000
+analytics_credit_risk,30000

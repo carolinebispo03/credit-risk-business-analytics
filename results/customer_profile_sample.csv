@@ -1,0 +1,6 @@
+customer_id,credit_limit,age,sex,education,marriage
+1,20000.0,24,Female,University,Married
+2,120000.0,26,Female,University,Single
+3,90000.0,34,Female,University,Single
+4,50000.0,37,Female,University,Married
+5,50000.0,57,Male,University,Married

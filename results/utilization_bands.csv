@@ -1,0 +1,7 @@
+utilization_band,customers,defaults,default_pct
+0-25%,14185,2534,17.86
+25-50%,4555,905,19.87
+50-75%,4878,1224,25.09
+Negative balance,201,51,25.37
+75-100%,5544,1704,30.74
+Above 100%,637,218,34.22

@@ -1,0 +1,4 @@
+behavior_segment,customers,defaults,default_pct,avg_utilization_pct
+No positive delays,19931,2334,11.71,33.97
+1-2 delayed months,6325,2056,32.51,34.9
+3-6 delayed months,3744,2246,59.99,59.15

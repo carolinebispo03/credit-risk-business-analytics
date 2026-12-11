@@ -1,0 +1,3 @@
+experiment_group,customers,avg_credit_limit,avg_utilization,total_new_limit
+Control,1554,169517.37451737453,0.3742047314532991,263430000.0
+Treatment,1554,164510.9395109395,0.3726519562021385,306780000.0

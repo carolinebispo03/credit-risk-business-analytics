@@ -1,0 +1,167 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Credit risk results</title><style>body{font:15px system-ui,sans-serif;background:#f5f6fa;color:#252339;margin:0}main{max-width:1050px;margin:35px auto;padding:0 22px}h1{font-size:34px;margin:8px 0}h2{font-size:21px;margin:28px 0 12px}p{line-height:1.55}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.card,section{background:white;border:1px solid #e1dfea;border-radius:10px;padding:18px}.value{font-size:30px;font-weight:650;color:#573b87}.muted{color:#665f72;font-size:13px}table{border-collapse:collapse;width:100%;font-size:14px}th,td{text-align:left;padding:9px;border-bottom:1px solid #e6e4ec}th{background:#f0edf6} .bar{background:#7859a9;height:13px;border-radius:3px} .track{background:#eeeaf5;border-radius:3px;margin:7px 0 13px}pre{overflow:auto;background:#f1eff5;padding:14px;border-radius:7px}</style><main><p class="muted">PORTFOLIO / PHASE 01</p><h1>Credit Risk & Business Analytics</h1><p>Historical credit card data · Taiwan, 2005 · Actual results from the supplied CSV</p><div class="cards"><div class="card"><div class="muted">Customers</div><div class="value">30,000</div></div><div class="card"><div class="muted">Next-month defaults</div><div class="value">6,636</div></div><div class="card"><div class="muted">Default rate</div><div class="value">22.12%</div></div><div class="card"><div class="muted">Monthly records</div><div class="value">180,000</div></div></div><h2>Default by repayment history</h2><section><div>No positive delays <strong>11.71%</strong></div><div class="track"><div class="bar" style="width:11.71%"></div></div><div>1-2 delayed months <strong>32.51%</strong></div><div class="track"><div class="bar" style="width:32.51%"></div></div><div>3-6 delayed months <strong>59.99%</strong></div><div class="track"><div class="bar" style="width:59.99%"></div></div><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>behavior_segment</th>
+      <th>customers</th>
+      <th>defaults</th>
+      <th>default_pct</th>
+      <th>avg_utilization_pct</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>No positive delays</td>
+      <td>19931</td>
+      <td>2334</td>
+      <td>11.71</td>
+      <td>33.97</td>
+    </tr>
+    <tr>
+      <td>1-2 delayed months</td>
+      <td>6325</td>
+      <td>2056</td>
+      <td>32.51</td>
+      <td>34.90</td>
+    </tr>
+    <tr>
+      <td>3-6 delayed months</td>
+      <td>3744</td>
+      <td>2246</td>
+      <td>59.99</td>
+      <td>59.15</td>
+    </tr>
+  </tbody>
+</table></section><h2>Default by most recent repayment status</h2><section><div>No positive delay <strong>13.83%</strong></div><div class="track"><div class="bar" style="width:13.83%"></div></div><div>1 month delay <strong>33.95%</strong></div><div class="track"><div class="bar" style="width:33.95%"></div></div><div>2+ months delay <strong>69.55%</strong></div><div class="track"><div class="bar" style="width:69.55%"></div></div><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>september_segment</th>
+      <th>customers</th>
+      <th>defaults</th>
+      <th>default_pct</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>No positive delay</td>
+      <td>23182</td>
+      <td>3207</td>
+      <td>13.83</td>
+    </tr>
+    <tr>
+      <td>1 month delay</td>
+      <td>3688</td>
+      <td>1252</td>
+      <td>33.95</td>
+    </tr>
+    <tr>
+      <td>2+ months delay</td>
+      <td>3130</td>
+      <td>2177</td>
+      <td>69.55</td>
+    </tr>
+  </tbody>
+</table></section><h2>Default by average utilization</h2><section><div>0-25% <strong>17.86%</strong></div><div class="track"><div class="bar" style="width:17.86%"></div></div><div>25-50% <strong>19.87%</strong></div><div class="track"><div class="bar" style="width:19.87%"></div></div><div>50-75% <strong>25.09%</strong></div><div class="track"><div class="bar" style="width:25.09%"></div></div><div>Negative balance <strong>25.37%</strong></div><div class="track"><div class="bar" style="width:25.37%"></div></div><div>75-100% <strong>30.74%</strong></div><div class="track"><div class="bar" style="width:30.74%"></div></div><div>Above 100% <strong>34.22%</strong></div><div class="track"><div class="bar" style="width:34.22%"></div></div><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>utilization_band</th>
+      <th>customers</th>
+      <th>defaults</th>
+      <th>default_pct</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>0-25%</td>
+      <td>14185</td>
+      <td>2534</td>
+      <td>17.86</td>
+    </tr>
+    <tr>
+      <td>25-50%</td>
+      <td>4555</td>
+      <td>905</td>
+      <td>19.87</td>
+    </tr>
+    <tr>
+      <td>50-75%</td>
+      <td>4878</td>
+      <td>1224</td>
+      <td>25.09</td>
+    </tr>
+    <tr>
+      <td>Negative balance</td>
+      <td>201</td>
+      <td>51</td>
+      <td>25.37</td>
+    </tr>
+    <tr>
+      <td>75-100%</td>
+      <td>5544</td>
+      <td>1704</td>
+      <td>30.74</td>
+    </tr>
+    <tr>
+      <td>Above 100%</td>
+      <td>637</td>
+      <td>218</td>
+      <td>34.22</td>
+    </tr>
+  </tbody>
+</table></section><h2>Customer lookup example</h2><section><table class="dataframe">
+  <thead>
+    <tr style="text-align: right;">
+      <th>customer_id</th>
+      <th>credit_limit</th>
+      <th>age</th>
+      <th>sex</th>
+      <th>education</th>
+      <th>marriage</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>1</td>
+      <td>20000.0</td>
+      <td>24</td>
+      <td>Female</td>
+      <td>University</td>
+      <td>Married</td>
+    </tr>
+    <tr>
+      <td>2</td>
+      <td>120000.0</td>
+      <td>26</td>
+      <td>Female</td>
+      <td>University</td>
+      <td>Single</td>
+    </tr>
+    <tr>
+      <td>3</td>
+      <td>90000.0</td>
+      <td>34</td>
+      <td>Female</td>
+      <td>University</td>
+      <td>Single</td>
+    </tr>
+    <tr>
+      <td>4</td>
+      <td>50000.0</td>
+      <td>37</td>
+      <td>Female</td>
+      <td>University</td>
+      <td>Married</td>
+    </tr>
+    <tr>
+      <td>5</td>
+      <td>50000.0</td>
+      <td>57</td>
+      <td>Male</td>
+      <td>University</td>
+      <td>Married</td>
+    </tr>
+  </tbody>
+</table></section><h2>SQL example</h2><section><pre>SELECT behavior_segment, COUNT(*) AS customers, SUM(default_flag) AS defaults,
+       ROUND(100.0 * AVG(default_flag), 2) AS default_pct,
+       ROUND(100.0 * AVG(avg_utilization), 2) AS avg_utilization_pct
+FROM analytics_credit_risk
+GROUP BY behavior_segment ORDER BY default_pct</pre></section><p class="muted">Results computed using SQLite on the original CSV. This is a static HTML report, not a DBeaver screenshot or a tested DuckDB application. No claim of current Brazilian banking performance. Source: UCI, CC BY 4.0.</p></main></html>

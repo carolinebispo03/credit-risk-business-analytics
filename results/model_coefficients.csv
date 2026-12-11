@@ -1,0 +1,8 @@
+feature,coefficient
+credit_limit,-0.1561610176049324
+avg_bill,0.01828887309790761
+avg_payment,-0.20411270970380804
+delayed_months,0.5274534368618468
+max_delay_code,0.1046688006913608
+september_status,0.3193163392990161
+avg_utilization,-0.05617845433070387

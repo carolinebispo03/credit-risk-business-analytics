@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Credit risk analysis | Caroline Bispo</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#fff;color:#25272a;font:15px/1.55 Arial, sans-serif}
+main {max-width:1100px;margin:auto;padding:42px 40px 36px}
+h1 {font-size:32px;line-height:1.2;letter-spacing:-.65px;margin:0 0 8px;font-weight:650}
+h2 {font-size:21px;margin:0 0 8px;font-weight:600}
+h3 {font-size:15px;margin:0 0 12px;font-weight:600}
+p {margin:5px 0 12px} .muted,small {color:#62666b} .small {font-size:13px;color:#62666b}
+header {padding-bottom:22px;border-bottom:1px solid #d9dadd}
+.byline {font-size:13px;color:#62666b;margin-bottom:18px}
+nav {display:flex;gap:24px;flex-wrap:wrap;margin-top:19px;font-size:13px} a {color:#62437b;text-decoration:none}a:hover{text-decoration:underline}
+section {padding:27px 0;border-bottom:1px solid #d9dadd;scroll-margin-top:15px}
+.kpis {display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin:22px 0 8px}
+.kpi {border-left:2px solid #b9aac8;padding-left:12px;min-width:0} .kpi span {display:block;color:#62666b;font-size:13px} .kpi strong {font-size:28px;font-weight:600;line-height:1.3;display:block;letter-spacing:-.7px;font-variant-numeric:tabular-nums}
+.charts {display:grid;grid-template-columns:1fr 1fr;gap:42px;margin:25px 0 12px} .chart {min-width:0} .barrow {display:grid;grid-template-columns:135px minmax(30px,1fr) 55px;align-items:center;gap:9px;margin:10px 0;font-size:12px}.track {height:17px;background:#f2f1f3;position:relative}.fill{height:100%;background:#866b9e}.val{text-align:right;font-variant-numeric:tabular-nums}.axis{display:flex;justify-content:space-between;margin:4px 62px 0 144px;font-size:10px;color:#777}.explain {font-size:13px;margin:16px 0 0;color:#42464c}.explain b{color:#25272a} .filters{display:flex;align-items:center;gap:10px;margin:10px 0 0;font-size:13px;flex-wrap:wrap}
+select,input {font:inherit;background:white;color:#25272a;border:1px solid #bfc1c5;border-radius:3px;padding:6px 8px} select{max-width:100%}
+.tablewrap {overflow-x:auto} table {width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums} th,td{padding:9px 10px;border-bottom:1px solid #e3e4e7;text-align:right}th{background:#f5f5f6;font-weight:600;color:#46484c}th:first-child,td:first-child{text-align:left} .subgrid {display:grid;grid-template-columns:1fr 1fr;gap:36px;margin:18px 0} .modelstats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0}.modelstats strong{display:block;font-size:23px;font-weight:600}.modelstats small{display:block;font-size:12px}
+.assumptions {display:grid;grid-template-columns:1fr 1fr;gap:14px 18px} .assumptions label{font-size:13px;color:#42464c;display:block}.assumptions input{display:block;width:100%;margin-top:3px}button {background:#fff;border:1px solid #bbbcc0;color:#555;padding:6px 12px;cursor:pointer;font:inherit;font-size:12px;border-radius:3px;margin-top:14px} .result{font-size:25px;font-weight:600;margin:12px 0 0;color:#62437b}footer {font-size:12px;color:#62666b;padding:22px 0 0}
+@media(max-width:720px){main{padding:24px 20px}.charts,.subgrid{grid-template-columns:1fr;gap:25px}.kpis{grid-template-columns:1fr 1fr}.barrow{grid-template-columns:120px minmax(30px,1fr) 52px}.axis{margin-left:129px;margin-right:59px}h1{font-size:28px}nav{gap:12px}}
+@media(max-width:400px){.assumptions{grid-template-columns:1fr}.modelstats{grid-template-columns:1fr 1fr}.kpi strong{font-size:23px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="byline">Caroline Bispo &nbsp; / &nbsp; Business Analytics portfolio</div>
+<h1>Credit risk and customer behavior</h1>
+<p class="muted">An analysis of 30,000 credit card customers in Taiwan, 2005.</p>
+<p><b>Business question:</b> How can a bank identify credit growth opportunities while managing default risk?</p>
+<nav><a href="#portfolio">Portfolio analysis</a><a href="#model">Risk model</a><a href="#simulation">Business simulation</a><a href="#next">Recommendation</a></nav>
+</header>
+<section id="portfolio">
+<h2>1. Portfolio analysis</h2>
+<p class="small">Six months of financial history (April–September), with default observed in the following month.</p>
+<div class="kpis">
+<div class="kpi"><span>Customers</span><strong>30,000</strong></div>
+<div class="kpi"><span>Customers in default</span><strong>6,636</strong></div>
+<div class="kpi"><span>Default rate</span><strong>22.12%</strong></div>
+<div class="kpi"><span>Total credit limit (TWD)</span><strong>5.02B</strong></div>
+</div>
+<div class="charts">
+<div class="chart"><h3>Default rate by payment history</h3><div id="behavior"></div><div class="axis"><span>0%</span><span>35%</span><span>70%</span></div><p class="explain"><b>What I found:</b> customers with delays in 3–6 months had a 59.99% default rate, about five times the rate of customers with no positive delays (11.71%).</p></div>
+<div class="chart"><h3>Default rate by credit utilization</h3><div id="utilization"></div><div class="axis"><span>0%</span><span>35%</span><span>70%</span></div><div class="filters"><label for="filter">Payment history:</label><select id="filter"><option value="all">All customers</option><option>No positive delays</option><option>1-2 delayed months</option><option>3-6 delayed months</option></select></div><p class="explain" id="utilNote">Default rates rise across the positive utilization bands. Low utilization alone does not guarantee lower risk.</p></div>
+</div>
+<p class="small">Default rate = customers with next-month default / total customers in the group. Utilization = average statement balance / credit limit. Hover over a bar to see the group size. Negative balances are retained separately.</p>
+</section>
+<section id="model">
+<h2>2. Can we estimate default risk?</h2>
+<p>I trained a logistic regression model using payment history, credit limit, bills, payments and utilization. I used 24,000 customers for training and 6,000 for testing.</p>
+<div class="modelstats"><div><small>Accuracy</small><strong>80.78%</strong></div><div><small>ROC AUC</small><strong>0.725</strong></div><div><small>Recall</small><strong>27.96%</strong></div></div>
+<div class="subgrid"><div class="tablewrap"><table><thead><tr><th>Actual outcome</th><th>Predicted no default</th><th>Predicted default</th></tr></thead><tbody><tr><td>No default</td><td>4,476</td><td>197</td></tr><tr><td>Default</td><td>956</td><td>371</td></tr></tbody></table><p class="small">Test set, classification threshold of 50%.</p></div><div><h3>What I learned</h3><p>The model missed 956 of the 1,327 customers who actually defaulted. Predicting no default for everyone would already give 77.88% accuracy.</p><p>Accuracy alone is not enough. I would compare models and validate the threshold on separate data before using a score in practice.</p></div></div>
+</section>
+<section id="simulation">
+<h2>3. Credit growth opportunity</h2>
+<p>I selected customers with no positive delays and average utilization above 25% and up to 50%. Their historical default rate was 8.27%, but that does not prove they need more credit.</p>
+<div class="kpis"><div class="kpi"><span>Selected customers</span><strong>3,108</strong></div><div class="kpi"><span>Observed default rate</span><strong>8.27%</strong></div><div class="kpi"><span>Current limit (TWD)</span><strong>519.08M</strong></div></div>
+<div class="subgrid"><div><h3>Monthly simulation assumptions</h3><p class="small">Change the inputs to compare hypothetical scenarios.</p><div class="assumptions">
+<label>Limit increase (%)<input type="number" id="increase" min="0" max="100" step="1" value="20"></label>
+<label>Additional utilization (%)<input type="number" id="usage" min="0" max="100" step="1" value="30"></label>
+<label>Revenue rate (%)<input type="number" id="revenue" min="0" max="100" step="0.1" value="2.5"></label>
+<label>Funding cost rate (%)<input type="number" id="funding" min="0" max="100" step="0.1" value="0.8"></label>
+<label>Financial loss rate (%)<input type="number" id="loss" min="0" max="100" step="0.1" value="1.0"></label>
+</div><button id="reset">Reset assumptions</button></div><div><h3>Estimated monthly results (TWD)</h3><table><tbody id="simulationRows"></tbody></table><p class="small" style="margin-top:12px">Estimated contribution</p><div class="result" id="contribution" aria-live="polite"></div><p class="small" id="breakEven"></p></div></div>
+<p class="explain"><b>How I calculated it:</b> additional limit × additional utilization gives estimated exposure. Revenue, funding costs and losses are calculated on this exposure. Contribution is revenue minus both costs.</p>
+<p class="small">This is a simplified scenario, not actual profit. Rates are assumptions and not Nubank data. Historical default incidence is not a financial loss rate. Taxes, operating costs, capital and customer response are not included.</p>
+</section>
+<section id="next"><h2>4. Recommendation and next steps</h2><p>I would not increase limits across the entire segment based only on historical default rates. First, I would investigate demand for more credit, affordability and the potential impact on customers.</p><p>A proposed 90-day randomized test would compare the current policy with an offer of a 20% limit increase, subject to risk and affordability checks. The main metric would be contribution per assigned customer, with default, losses and customer complaints as safety metrics.</p><p class="small">The experiment was not conducted. The sample size and decision criteria still need validation.</p></section>
+<footer><b>Data source:</b> <a href="https://doi.org/10.24432/C55S3H">UCI — Default of Credit Card Clients</a>, CC BY 4.0. All amounts are in TWD. Historical data from Taiwan, 2005, not representative of the current Brazilian market. Independent educational project; not affiliated with any bank. The analyses are associations, not causal findings or a production credit decision tool.</footer>
+</main>
+<script>
+const data = [{"behavior_segment":"1-2 delayed months","utilization_band":"Negative balance","customers":111.0,"defaults":32.0,"total_limit":19950000.0,"avg_utilization":-0.01255492939203556},{"behavior_segment":"1-2 delayed months","utilization_band":"0-25%","customers":3203.0,"defaults":907.0,"total_limit":621240000.0,"avg_utilization":0.04277770492075517},{"behavior_segment":"1-2 delayed months","utilization_band":"25-50%","customers":776.0,"defaults":257.0,"total_limit":87276000.0,"avg_utilization":0.3796988110027712},{"behavior_segment":"1-2 delayed months","utilization_band":"50-75%","customers":883.0,"defaults":334.0,"total_limit":85200000.0,"avg_utilization":0.6344462550120811},{"behavior_segment":"1-2 delayed months","utilization_band":"75-100%","customers":1218.0,"defaults":474.0,"total_limit":109420000.0,"avg_utilization":0.8757627202038246},{"behavior_segment":"1-2 delayed months","utilization_band":"Above 100%","customers":134.0,"defaults":52.0,"total_limit":10736000.0,"avg_utilization":1.1191967121260233},{"behavior_segment":"3-6 delayed months","utilization_band":"Negative balance","customers":4.0,"defaults":2.0,"total_limit":360000.0,"avg_utilization":-0.04377097222222222},{"behavior_segment":"3-6 delayed months","utilization_band":"0-25%","customers":757.0,"defaults":438.0,"total_limit":105380000.0,"avg_utilization":0.08594656569723705},{"behavior_segment":"3-6 delayed months","utilization_band":"25-50%","customers":671.0,"defaults":391.0,"total_limit":62190000.0,"avg_utilization":0.3872270664185587},{"behavior_segment":"3-6 delayed months","utilization_band":"50-75%","customers":793.0,"defaults":512.0,"total_limit":67260000.0,"avg_utilization":0.6304591872303675},{"behavior_segment":"3-6 delayed months","utilization_band":"75-100%","customers":1327.0,"defaults":789.0,"total_limit":106550000.0,"avg_utilization":0.8877798081898882},{"behavior_segment":"3-6 delayed months","utilization_band":"Above 100%","customers":192.0,"defaults":114.0,"total_limit":16700000.0,"avg_utilization":1.1026131235871206},{"behavior_segment":"No positive delays","utilization_band":"Negative balance","customers":86.0,"defaults":17.0,"total_limit":19760000.0,"avg_utilization":-0.013587655095015621},{"behavior_segment":"No positive delays","utilization_band":"0-25%","customers":10225.0,"defaults":1189.0,"total_limit":2367580000.0,"avg_utilization":0.062024064345998525},{"behavior_segment":"No positive delays","utilization_band":"25-50%","customers":3108.0,"defaults":257.0,"total_limit":519080000.0,"avg_utilization":0.37342834382771883},{"behavior_segment":"No positive delays","utilization_band":"50-75%","customers":3202.0,"defaults":378.0,"total_limit":427380000.0,"avg_utilization":0.6292378047766569},{"behavior_segment":"No positive delays","utilization_band":"75-100%","customers":2999.0,"defaults":441.0,"total_limit":365437680.0,"avg_utilization":0.8669462627048649},{"behavior_segment":"No positive delays","utilization_band":"Above 100%","customers":311.0,"defaults":52.0,"total_limit":33030000.0,"avg_utilization":1.162095544021503}];
+const behaviors = ['No positive delays','1-2 delayed months','3-6 delayed months'];
+const bands = ['Negative balance','0-25%','25-50%','50-75%','75-100%','Above 100%'];
+const format = n => n.toLocaleString('en-US',{maximumFractionDigits:0});
+function bars(id, field, order, filter) {
+  const target = document.getElementById(id);
+  target.innerHTML = '';
+  for (const label of order) {
+    const group = data.filter(r => r[field] === label && (filter === 'all' || r.behavior_segment === filter));
+    const customers = group.reduce((s,r)=>s+r.customers,0);
+    const defaults = group.reduce((s,r)=>s+r.defaults,0);
+    const rate = customers ? 100*defaults/customers : 0;
+    const row = document.createElement('div');
+    row.className = 'barrow';
+    row.title = `${label}: ${format(customers)} customers, ${format(defaults)} defaults`;
+    row.innerHTML = `<span>${label}</span><div class="track"><div class="fill" style="width:${Math.min(rate/70*100,100)}%"></div></div><span class="val">${customers?rate.toFixed(2)+'%':'—'}</span>`;
+    target.appendChild(row);
+  }
+}
+bars('behavior','behavior_segment',behaviors,'all');
+function updateUtilization(){
+  const filter = document.getElementById('filter').value;
+  bars('utilization','utilization_band',bands,filter);
+  document.getElementById('utilNote').textContent = filter === 'all' ? 'Default rates rise across the positive utilization bands. Low utilization alone does not guarantee lower risk.' : filter === 'No positive delays' ? 'Within this group, 25–50% utilization has the lowest observed default rate (8.27%).' : 'These rates describe the selected payment-history group. Interpret small groups with caution.';
+}
+document.getElementById('filter').addEventListener('change',updateUtilization);
+updateUtilization();
+const ids = ['increase','usage','revenue','funding','loss'];
+const initial = [20,30,2.5,.8,1];
+function simulate(){
+  const fields = ids.map(id=>document.getElementById(id));
+  if(fields.some(f=>f.value==='' || !f.validity.valid)){
+    document.getElementById('simulationRows').innerHTML='';
+    document.getElementById('contribution').textContent='Enter valid percentages';
+    document.getElementById('breakEven').textContent='';return;
+  }
+  const [increase,usage,revenue,funding,loss] = fields.map(f=>Number(f.value)/100);
+  const extra = 519080000*increase;
+  const exposure = extra*usage;
+  const income = exposure*revenue;
+  const cost = exposure*funding;
+  const losses = exposure*loss;
+  document.getElementById('simulationRows').innerHTML = [['Additional limit',extra],['Additional exposure',exposure],['Revenue',income],['Funding cost',-cost],['Credit losses',-losses]].map(([k,v])=>`<tr><td>${k}</td><td>${format(v)}</td></tr>`).join('');
+  const contribution = income-cost-losses;
+  document.getElementById('contribution').textContent='TWD '+format(Math.abs(contribution)<.00001?0:contribution);
+  document.getElementById('breakEven').textContent=exposure===0?'No additional exposure.':revenue<funding?'Funding cost exceeds revenue before credit losses.':`Break-even loss rate: ${((revenue-funding)*100).toFixed(1)}% per month.`;
+}
+ids.forEach(id=>document.getElementById(id).addEventListener('input',simulate));
+document.getElementById('reset').addEventListener('click',()=>{ids.forEach((id,i)=>document.getElementById(id).value=initial[i]);simulate();});
+simulate();
+</script>
+</body></html>

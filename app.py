@@ -1,5 +1,4 @@
 from pathlib import Path
-import json
 import pandas as pd
 import plotly.express as px
 import streamlit as st
@@ -7,7 +6,6 @@ import streamlit as st
 # Load the analysis results
 folder = Path(__file__).resolve().parent / 'results'
 df = pd.read_csv(folder / 'dashboard_segments.csv')
-metrics = json.loads((folder / 'model_metrics.json').read_text())
 
 st.set_page_config(page_title='Credit risk analysis', layout='wide')
 st.caption('Caroline Bispo / Business Analytics portfolio')
@@ -71,16 +69,32 @@ st.caption('Default rate = next-month defaults / customers. Utilization = averag
 # Model evaluation
 st.divider()
 st.header('2. Can we estimate default risk?')
-st.write('I trained a logistic regression model on 24,000 customers and tested it on another 6,000.')
-a, b, c = st.columns(3)
-a.metric('Accuracy', f"{metrics['accuracy']:.2%}")
-b.metric('ROC AUC', f"{metrics['roc_auc']:.3f}")
-c.metric('Recall', f"{metrics['recall']:.2%}")
-st.table(pd.DataFrame([[metrics['tn'], metrics['fp']], [metrics['fn'], metrics['tp']]],
+st.write('I started with logistic regression. Accuracy was 80.78%, but recall was only 27.96%. I compared five models and expanded the feature set from 7 to 43.')
+st.caption('Follow-up experiment: 18,000 training, 6,000 validation and 6,000 test customers.')
+comparison = pd.read_csv(folder / 'credit_feature_comparison.csv')
+comparison = comparison[(comparison.features == 'expanded') & (comparison.split == 'test')]
+columns = ['model', 'accuracy', 'precision', 'recall', 'roc_auc']
+summary = comparison[columns].copy()
+for col in ['accuracy', 'precision', 'recall']:
+    summary[col] = summary[col].map(lambda value: f'{value:.2%}')
+summary['roc_auc'] = summary['roc_auc'].map(lambda value: f'{value:.3f}')
+st.table(summary.set_index('model'))
+st.caption('Test results, 43 features, threshold 50%. LightGBM had the highest validation ROC AUC.')
+thresholds = pd.read_csv(folder / 'credit_feature_thresholds.csv')
+choice = st.selectbox('LightGBM classification threshold', ['25.76% — selected on validation', '50% — original'])
+scenario = 'selected_on_validation' if choice.startswith('25') else 'default'
+model = thresholds[(thresholds.scenario == scenario) & (thresholds.split == 'test')].iloc[0]
+a, b, c, d = st.columns(4)
+a.metric('Accuracy', f'{model.accuracy:.2%}')
+b.metric('Precision', f'{model.precision:.2%}')
+c.metric('Recall', f'{model.recall:.2%}')
+d.metric('ROC AUC', f'{model.roc_auc:.3f}')
+st.table(pd.DataFrame([[int(model.tn), int(model.fp)], [int(model.fn), int(model.tp)]],
                       index=['Actual no default', 'Actual default'],
                       columns=['Predicted no default', 'Predicted default']))
-st.caption('Test set, classification threshold: 50%.')
-st.write('The model missed 956 of the 1,327 customers who actually defaulted. Predicting no default for everyone would already give 77.88% accuracy. I would compare models and validate the threshold on separate data before using a score in practice.')
+st.write(f'The model identified {int(model.tp):,} actual defaults, missed {int(model.fn):,} and incorrectly flagged {int(model.fp):,} non-defaulting customers.')
+st.write('The adjusted threshold targeted 50% precision on validation, but reached 48.60% on test. I would investigate the missed defaults and look for additional payment history, active debts, account balances, cash flow and income. These data are not available here.')
+st.caption('The test set has been explored before. New data are needed for independent evaluation. This is not a production score.')
 
 # Financial scenario
 st.divider()

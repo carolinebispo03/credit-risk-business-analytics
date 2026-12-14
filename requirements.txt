@@ -4,3 +4,7 @@ ucimlrepo
 scikit-learn
 streamlit
 plotly
+
+numpy
+xgboost
+lightgbm

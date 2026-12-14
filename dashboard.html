@@ -20,9 +20,9 @@ section {padding:27px 0;border-bottom:1px solid #d9dadd;scroll-margin-top:15px}
 .kpi {border-left:2px solid #b9aac8;padding-left:12px;min-width:0} .kpi span {display:block;color:#62666b;font-size:13px} .kpi strong {font-size:28px;font-weight:600;line-height:1.3;display:block;letter-spacing:-.7px;font-variant-numeric:tabular-nums}
 .charts {display:grid;grid-template-columns:1fr 1fr;gap:42px;margin:25px 0 12px} .chart {min-width:0} .barrow {display:grid;grid-template-columns:135px minmax(30px,1fr) 55px;align-items:center;gap:9px;margin:10px 0;font-size:12px}.track {height:17px;background:#f2f1f3;position:relative}.fill{height:100%;background:#866b9e}.val{text-align:right;font-variant-numeric:tabular-nums}.axis{display:flex;justify-content:space-between;margin:4px 62px 0 144px;font-size:10px;color:#777}.explain {font-size:13px;margin:16px 0 0;color:#42464c}.explain b{color:#25272a} .filters{display:flex;align-items:center;gap:10px;margin:10px 0 0;font-size:13px;flex-wrap:wrap}
 select,input {font:inherit;background:white;color:#25272a;border:1px solid #bfc1c5;border-radius:3px;padding:6px 8px} select{max-width:100%}
-.tablewrap {overflow-x:auto} table {width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums} th,td{padding:9px 10px;border-bottom:1px solid #e3e4e7;text-align:right}th{background:#f5f5f6;font-weight:600;color:#46484c}th:first-child,td:first-child{text-align:left} .subgrid {display:grid;grid-template-columns:1fr 1fr;gap:36px;margin:18px 0} .modelstats{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin:18px 0}.modelstats strong{display:block;font-size:23px;font-weight:600}.modelstats small{display:block;font-size:12px}
+.tablewrap {overflow-x:auto} table {width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums} th,td{padding:9px 10px;border-bottom:1px solid #e3e4e7;text-align:right}th{background:#f5f5f6;font-weight:600;color:#46484c}th:first-child,td:first-child{text-align:left} .subgrid {display:grid;grid-template-columns:1fr 1fr;gap:36px;margin:18px 0} .modelstats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:18px 0}.modelstats strong{display:block;font-size:23px;font-weight:600}.modelstats small{display:block;font-size:12px}
 .assumptions {display:grid;grid-template-columns:1fr 1fr;gap:14px 18px} .assumptions label{font-size:13px;color:#42464c;display:block}.assumptions input{display:block;width:100%;margin-top:3px}button {background:#fff;border:1px solid #bbbcc0;color:#555;padding:6px 12px;cursor:pointer;font:inherit;font-size:12px;border-radius:3px;margin-top:14px} .result{font-size:25px;font-weight:600;margin:12px 0 0;color:#62437b}footer {font-size:12px;color:#62666b;padding:22px 0 0}
-@media(max-width:720px){main{padding:24px 20px}.charts,.subgrid{grid-template-columns:1fr;gap:25px}.kpis{grid-template-columns:1fr 1fr}.barrow{grid-template-columns:120px minmax(30px,1fr) 52px}.axis{margin-left:129px;margin-right:59px}h1{font-size:28px}nav{gap:12px}}
+@media(max-width:720px){.modelstats{grid-template-columns:repeat(2,1fr)}main{padding:24px 20px}.charts,.subgrid{grid-template-columns:1fr;gap:25px}.kpis{grid-template-columns:1fr 1fr}.barrow{grid-template-columns:120px minmax(30px,1fr) 52px}.axis{margin-left:129px;margin-right:59px}h1{font-size:28px}nav{gap:12px}}
 @media(max-width:400px){.assumptions{grid-template-columns:1fr}.modelstats{grid-template-columns:1fr 1fr}.kpi strong{font-size:23px}}
 </style>
 </head>
@@ -52,9 +52,17 @@ select,input {font:inherit;background:white;color:#25272a;border:1px solid #bfc1
 </section>
 <section id="model">
 <h2>2. Can we estimate default risk?</h2>
-<p>I trained a logistic regression model using payment history, credit limit, bills, payments and utilization. I used 24,000 customers for training and 6,000 for testing.</p>
-<div class="modelstats"><div><small>Accuracy</small><strong>80.78%</strong></div><div><small>ROC AUC</small><strong>0.725</strong></div><div><small>Recall</small><strong>27.96%</strong></div></div>
-<div class="subgrid"><div class="tablewrap"><table><thead><tr><th>Actual outcome</th><th>Predicted no default</th><th>Predicted default</th></tr></thead><tbody><tr><td>No default</td><td>4,476</td><td>197</td></tr><tr><td>Default</td><td>956</td><td>371</td></tr></tbody></table><p class="small">Test set, classification threshold of 50%.</p></div><div><h3>What I learned</h3><p>The model missed 956 of the 1,327 customers who actually defaulted. Predicting no default for everyone would already give 77.88% accuracy.</p><p>Accuracy alone is not enough. I would compare models and validate the threshold on separate data before using a score in practice.</p></div></div>
+<p>I started with logistic regression. Accuracy was 80.78%, but the model identified only 27.96% of actual defaults. I wanted to understand whether other models and more detailed customer information could improve the result.</p>
+<p>I compared five models using 7 and 43 financial features. For this experiment, I used 18,000 customers for training, 6,000 for validation and 6,000 for testing.</p>
+<h3>Model comparison — 43 features</h3>
+<div class="tablewrap"><table><thead><tr><th>Model</th><th>Accuracy</th><th>Precision</th><th>Recall</th><th>ROC AUC</th></tr></thead><tbody><tr><td>Logistic Regression</td><td>80.68%</td><td>62.28%</td><td>32.10%</td><td>0.744</td></tr><tr><td>Decision Tree</td><td>73.08%</td><td>39.64%</td><td>41.52%</td><td>0.628</td></tr><tr><td>Random Forest</td><td>81.20%</td><td>62.36%</td><td>37.83%</td><td>0.759</td></tr><tr><td>XGBoost</td><td>80.60%</td><td>60.38%</td><td>35.72%</td><td>0.755</td></tr><tr><td>LightGBM</td><td>81.80%</td><td>65.99%</td><td>36.55%</td><td>0.779</td></tr></tbody></table></div>
+<p class="small">Test set, threshold 50%. LightGBM had the highest validation ROC AUC.</p>
+<h3 style="margin-top:22px">LightGBM: what changes with the threshold?</h3>
+<div class="filters"><label for="modelCut">Classification threshold</label><select id="modelCut"><option value="adjusted">25.76% — selected on validation</option><option value="default">50% — original</option></select></div>
+<div class="modelstats"><div><small>Accuracy</small><strong id="modelAccuracy">77.12%</strong></div><div><small>Precision</small><strong id="modelPrecision">48.60%</strong></div><div><small>Recall</small><strong id="modelRecall">60.21%</strong></div><div><small>ROC AUC</small><strong>0.779</strong></div></div>
+<div class="subgrid"><div class="tablewrap"><table><thead><tr><th>Actual outcome</th><th>Predicted no default</th><th>Predicted default</th></tr></thead><tbody id="modelMatrix"></tbody></table><p class="small">6,000 test customers, including 1,327 actual defaults.</p></div><div><h3>What I learned</h3><p id="modelNote"></p><p>More recall means more customers identified, but may also mean more false alerts. The adjusted threshold targeted 50% validation precision; test precision was 48.60%.</p></div></div>
+<p class="explain"><b>Next step:</b> I would analyze the missed defaults and investigate additional payment history, active debts, account balances, cash flow and income. The current data describe payment behavior, but not the full ability to pay. These additional variables have not been tested.</p>
+<p class="small">The test set was explored in earlier work. Further evaluation needs new data; this is not a production score.</p>
 </section>
 <section id="simulation">
 <h2>3. Credit growth opportunity</h2>
@@ -101,6 +109,22 @@ function updateUtilization(){
 }
 document.getElementById('filter').addEventListener('change',updateUtilization);
 updateUtilization();
+
+const modelOptions = {
+  adjusted: {accuracy:'77.12%', precision:'48.60%', recall:'60.21%', tn:3828, fp:845, fn:528, tp:799},
+  default: {accuracy:'81.80%', precision:'65.99%', recall:'36.55%', tn:4423, fp:250, fn:842, tp:485}
+};
+function updateModel(){
+  const m = modelOptions[document.getElementById('modelCut').value];
+  document.getElementById('modelAccuracy').textContent=m.accuracy;
+  document.getElementById('modelPrecision').textContent=m.precision;
+  document.getElementById('modelRecall').textContent=m.recall;
+  document.getElementById('modelMatrix').innerHTML=`<tr><td>No default</td><td>${format(m.tn)}</td><td>${format(m.fp)}</td></tr><tr><td>Default</td><td>${format(m.fn)}</td><td>${format(m.tp)}</td></tr>`;
+  document.getElementById('modelNote').textContent=`The model identified ${format(m.tp)} of the 1,327 actual defaults. It missed ${format(m.fn)} and incorrectly flagged ${format(m.fp)} non-defaulting customers.`;
+}
+document.getElementById('modelCut').addEventListener('change',updateModel);
+updateModel();
+
 const ids = ['increase','usage','revenue','funding','loss'];
 const initial = [20,30,2.5,.8,1];
 function simulate(){
